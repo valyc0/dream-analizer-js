@@ -233,13 +233,15 @@ async function analyzeDreamAudio(audioBlob) {
         }
         
         // Step 2: Analizza il sogno
-        console.log('Invio a Puter AI per analisi junghiana...');
-        const analysisPrompt = `Sei un esperto analista di sogni junghiano. 
+        console.log('Invio a Puter AI per analisi...');
+        const analysisPrompt = `Sei un esperto analista di sogni empatico e saggio. 
 
 Il sogno trascritto è: "${transcription}"
 
-Fornisci un'interpretazione psicologica profonda basata sugli archetipi junghiani (Ombra, Anima/Animus, Sé, Persona, ecc.). 
-Analizza i simboli, le emozioni e i significati nascosti del sogno.`;
+Fornisci un'interpretazione psicologica profonda e accessibile del sogno.
+Analizza i simboli, le emozioni e i significati nascosti in modo naturale e diretto.
+NON utilizzare terminologia tecnica junghiana o riferimenti ad archetipi specifici (Ombra, Anima/Animus, Sé, Persona, etc.).
+Usa un linguaggio semplice, empatico e comprensibile. Rispondi in Italiano.`;
 
         const response = await window.puter.ai.chat(analysisPrompt, {
             model: 'gpt-4o',
@@ -416,14 +418,15 @@ async function handleChatSubmit(e) {
             // First message, add system context
             state.chatHistory.push({
                 role: 'system',
-                content: `Sei un saggio ed empatico Analista di Sogni Junghiano.
+                content: `Sei un esperto analista di sogni empatico e saggio.
 Hai appena analizzato il sogno di un utente.
 
 Trascrizione del Sogno: "${state.analysis.transcription}"
 Interpretazione Iniziale: "${state.analysis.interpretation}"
 
-Il tuo obiettivo è rispondere alle domande di follow-up dell'utente, esplorare i simboli più in profondità e aiutarlo a integrare il significato del sogno.
-Mantieni un tono misterioso ma di supporto. Rispondi sempre in Italiano. Usa Markdown per la formattazione.`
+Il tuo obiettivo è rispondere alle domande dell'utente, esplorare i simboli e i significati del sogno in modo naturale e diretto.
+NON fare riferimenti espliciti a Jung, archetipi junghiani o terminologia psicoanalitica specifica.Non devi mai riposndere con frasi tipo Nel contesto di un'interpretazione junghiana,
+Mantieni un tono empatico, accessibile e di supporto. Rispondi sempre in Italiano. Usa Markdown per la formattazione.`
             });
         }
         
