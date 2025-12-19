@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DreamWalker</title>
+    
+    <!-- Puter.js -->
+    <script src="https://js.puter.com/v2/"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Cormorant Garamond"', 'serif'],
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              dream: {
+                50: '#f4f7fb',
+                100: '#eef2f8',
+                200: '#dce5f2',
+                300: '#bdcce9',
+                400: '#99adde',
+                500: '#768dd1',
+                600: '#5970c0',
+                700: '#485ba8',
+                800: '#3e4c8a',
+                900: '#35416f',
+                950: '#1b203c',
+              },
+            },
+            animation: {
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            }
+          },
+        },
+      }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            background-color: #0f1219;
+            color: #e2e8f0;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .recording-pulse {
+            animation: recordingPulse 1.5s infinite;
+        }
+        @keyframes recordingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .markdown-content p { margin-bottom: 1em; }
+        .markdown-content strong { font-weight: 600; color: #eef2f8; }
+        .markdown-content em { font-style: italic; }
+        .markdown-content ul { list-style: disc; margin-left: 1.5em; margin-bottom: 1em; }
+        .markdown-content ol { list-style: decimal; margin-left: 1.5em; margin-bottom: 1em; }
+    </style>
+</head>
+<body>
+    <!-- Background Ambience -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-indigo-900/20 rounded-full blur-[120px] mix-blend-screen"></div>
+        <div class="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[100px] mix-blend-screen"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 p-6 border-b border-dream-900 bg-[#0f1219]/80 backdrop-blur-md sticky top-0">
+        <div class="max-w-6xl mx-auto flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-serif font-bold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-dream-100 to-dream-400">
+                DreamWalker
+            </h1>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-6xl mx-auto p-6 md:p-12" id="main-content">
+        <!-- Error Message -->
+        <div id="error-message" class="hidden mb-8 p-4 bg-red-900/20 border border-red-800/50 text-red-200 rounded-lg text-center animate-pulse"></div>
+
+        <!-- Recording View -->
+        <div id="recording-view" class="flex flex-col items-center justify-center min-h-[60vh]">
+            <!-- Dream Recorder -->
+            <div class="flex flex-col items-center justify-center p-8 bg-dream-950/50 rounded-2xl border border-dream-800 shadow-2xl backdrop-blur-sm">
+                <div class="mb-6 text-center">
+                    <h2 class="text-3xl font-serif font-bold text-dream-100 mb-2">Registra il tuo Sogno</h2>
+                    <p class="text-dream-300">Parla finché il ricordo è fresco. Cattura ogni dettaglio.</p>
+                </div>
+
+                <div class="relative group">
+                    <button id="record-btn" class="w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 bg-dream-600 hover:bg-dream-500 hover:scale-105 shadow-[0_0_20px_rgba(99,102,241,0.3)]">
+                        <!-- Mic Icon -->
+                        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
+                        </svg>
+                        <!-- Stop Icon (hidden by default) -->
+                        <div id="stop-icon" class="hidden w-8 h-8 bg-white rounded-sm"></div>
+                        <!-- Loading Spinner (hidden by default) -->
+                        <svg id="loading-spinner" class="hidden animate-spin h-8 w-8 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </button>
+                    <div id="recording-ring" class="hidden absolute -inset-4 rounded-full border border-red-500/30 animate-pulse-slow pointer-events-none"></div>
+                </div>
+
+                <div class="mt-6 h-8 flex items-center justify-center">
+                    <span id="status-text" class="text-dream-500 text-sm">Tocca per iniziare a registrare</span>
+                </div>
+            </div>
+
+            <p id="info-text" class="mt-8 text-dream-600 text-sm max-w-md text-center">
+                La tua registrazione viene elaborata in modo sicuro. Analizziamo l'audio direttamente per estrarre le sfumature emotive.
+            </p>
+        </div>
+
+        <!-- Analysis View (hidden by default) -->
+        <div id="analysis-view" class="hidden w-full max-w-4xl mx-auto fade-in pb-20">
+            <!-- Header Actions -->
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-serif text-dream-100">Analisi del Sogno</h2>
+                <button id="reset-btn" class="text-sm text-dream-400 hover:text-dream-200 underline decoration-dream-600 underline-offset-4">
+                    Nuova Registrazione
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Transcription & Interpretation Column -->
+                <div class="space-y-6">
+                    <!-- Transcription -->
+                    <div class="bg-dream-950/30 rounded-xl p-6 border border-dream-800">
+                        <h3 class="text-xl font-serif font-bold text-dream-100 mb-3 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                            </svg>
+                            Trascrizione
+                        </h3>
+                        <p id="transcription-text" class="text-dream-200 leading-relaxed whitespace-pre-wrap font-light italic"></p>
+                    </div>
+
+                    <!-- Interpretation -->
+                    <div class="bg-dream-950/30 rounded-xl p-6 border border-dream-800">
+                        <h3 class="text-xl font-serif font-bold text-dream-100 mb-3 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            Interpretazione Archetipica
+                        </h3>
+                        <div id="interpretation-text" class="markdown-content text-dream-100/90 leading-relaxed text-sm"></div>
+                    </div>
+                </div>
+
+                <!-- Visual & Chat Column -->
+                <div class="space-y-8">
+                    <!-- Dream Visualizer -->
+                    <div class="bg-dream-950/30 rounded-xl p-6 border border-dream-800">
+                        <h3 class="text-xl font-serif font-bold text-dream-100 mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Visualizzazione Sogno
+                        </h3>
+                        
+                        <!-- Prompt Editor -->
+                        <div class="mb-4">
+                            <label for="image-prompt-input" class="text-dream-300 text-sm mb-2 block">Prompt per l'immagine:</label>
+                            <textarea 
+                                id="image-prompt-input" 
+                                rows="3" 
+                                class="w-full bg-dream-900/50 border border-dream-700 rounded-lg p-3 text-dream-100 text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                                placeholder="Modifica il prompt per generare una nuova immagine..."
+                            ></textarea>
+                        </div>
+                        
+                        <div id="dream-image-container" class="hidden mb-4">
+                            <img id="dream-image" class="w-full rounded-lg shadow-lg" alt="Dream visualization">
+                        </div>
+                        <button id="generate-image-btn" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-3 px-4 rounded-lg transition-colors">
+                            Genera Immagine
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div class="mt-8 bg-dream-950/30 rounded-xl p-6 border border-dream-800">
+                <h3 class="text-xl font-serif font-bold text-dream-100 mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    Esplora il Sogno
+                </h3>
+                
+                <div id="chat-messages" class="space-y-4 mb-4 max-h-96 overflow-y-auto">
+                    <div class="text-dream-300 italic text-sm">
+                        Ho analizzato il tuo sogno. Quali simboli ti colpiscono? Chiedimi qualsiasi cosa sul loro significato profondo.
+                    </div>
+                </div>
+
+                <form id="chat-form" class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        placeholder="Fai una domanda sul tuo sogno..."
+                        class="flex-1 bg-dream-900/50 border border-dream-700 rounded-lg px-4 py-2 text-dream-100 placeholder-dream-500 focus:outline-none focus:ring-2 focus:ring-dream-500"
+                    >
+                    <button 
+                        type="submit" 
+                        id="chat-submit"
+                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-lg transition-colors"
+                    >
+                        Invia
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
